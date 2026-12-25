@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rotacja Towaru">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Rotacja Towaru</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--muted:#9aa9bd;--line:#26354b;--text:#f4f7fb;--green:#34d399;--yellow:#fbbf24;--red:#fb7185;--blue:#60a5fa}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#111c2e 0,#0b1220 280px);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:auto}.top{padding:24px 2px 18px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.top h1{font-size:29px;margin:6px 0}.top p{margin:0;color:var(--muted);font-size:14px}
+.panel{background:rgba(19,30,48,.96);border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 0;box-shadow:0 12px 30px #0002}
+h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.field.full{grid-column:1/-1}label{font-size:13px;color:#c4d0df;font-weight:650}input{width:100%;border:1px solid #34445c;background:#0c1626;color:white;border-radius:12px;padding:13px;font-size:16px;min-height:48px}input:focus{outline:2px solid var(--blue);border-color:transparent}.hint{font-size:12px;color:var(--muted);margin-top:-3px}
+button{border:0;border-radius:12px;padding:13px 16px;font-weight:750;font-size:15px;cursor:pointer}.primary{background:#34d399;color:#06251c;width:100%;min-height:50px}.secondary{background:#24344b;color:#e5edf7}.danger{background:#442331;color:#fecdd3}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#0d1727;border:1px solid var(--line);border-radius:14px;padding:12px}.stat strong{font-size:23px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px}.toolbar h2{margin:0}.count{color:var(--muted);font-size:13px}.item{border:1px solid var(--line);background:#0e1929;border-radius:16px;padding:14px;margin-top:10px}.itemhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.item h3{margin:0 0 4px;font-size:16px}.sub{color:var(--muted);font-size:12px}.pill{font-size:11px;font-weight:800;border-radius:99px;padding:6px 9px;white-space:nowrap}.ok{background:#123a32;color:#6ee7b7}.warn{background:#493716;color:#fcd34d}.bad{background:#48212c;color:#fda4af}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.metric{background:#152238;border-radius:11px;padding:9px}.metric b{display:block;font-size:17px}.metric small{font-size:10px;color:var(--muted)}.itemfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}.empty{text-align:center;color:var(--muted);padding:24px 8px}.note{font-size:12px;line-height:1.5;color:var(--muted)}.hidden{display:none!important}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.stats{gap:6px}.stat{padding:9px}.stat strong{font-size:20px}.metrics{gap:5px}.metric{padding:8px}.metric b{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="eyebrow">Kontrola terminów i rotacji</div><h1>Rotacja Towaru</h1><p>Kalkulator zapasu zagrożonego przeterminowaniem</p></header>
+<section class="panel">
+<h2>Dodaj produkt</h2>
+<form id="productForm">
+<div class="grid">
+<div class="field full"><label for="name">Nazwa produktu (opcjonalnie)</label><input id="name" maxlength="70" placeholder="Np. wafelek czekoladowy"></div>
+<div class="field"><label for="qty">Zapas zagrożony (szt.)</label><input id="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="Np. 12" required></div>
+<div class="field"><label for="sales">Sprzedaż z 30 dni (szt.)</label><input id="sales" type="number" min="0" step="1" inputmode="numeric" placeholder="Np. 3" required></div>
+<div class="field full"><label for="expiry">Termin przydatności</label><input id="expiry" type="date" required></div>
+</div>
+<button class="primary" type="submit">＋ Dodaj i oblicz</button>
+</form>
+</section>
+<section class="panel">
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>Produktów</span></div>
+<div class="stat"><strong id="risk">0</strong><span>Wysokie ryzyko</span></div>
+<div class="stat"><strong id="units">0</strong><span>Sztuk zagrożonych</span></div>
+</div>
+</section>
+<section class="panel">
+<div class="toolbar"><h2>Twoja lista</h2><span class="count" id="count">0 pozycji</span></div>
+<div id="list"><div class="empty">Nie ma jeszcze produktów.<br>Dodaj pierwszy produkt powyżej.</div></div>
+<div class="actions">
+<button class="secondary" id="exportBtn" type="button">Eksportuj CSV</button>
+<button class="danger" id="clearBtn" type="button">Wyczyść listę</button>
+</div>
+</section>
+<p class="note">Obliczenia: dni zapasu = (zapas zagrożony × 30) ÷ sprzedaż z ostatnich 30 dni. Przy sprzedaży 0 aplikacja pokazuje „brak rotacji”. Prognoza zakłada równomierną sprzedaż i ma charakter orientacyjny. Dane są przechowywane lokalnie w tej przeglądarce na tym urządzeniu.</p>
+</main>
+<script>
+const KEY='rotacja-towaru-v1';
+let products=JSON.parse(localStorage.getItem(KEY)||'[]');
+const $=id=>document.getElementById(id);
+const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1).replace('.',',');
+function dateDiff(date){const now=new Date();now.setHours(0,0,0,0);const d=new Date(date+'T00:00:00');return Math.ceil((d-now)/86400000);}
+function calc(p){
+ const daysStock=p.sales===0?Infinity:(p.qty*30/p.sales);
+ const daysLeft=dateDiff(p.expiry);
+ const expected=p.sales===0?0:(p.sales/30)*Math.max(0,daysLeft);
+ const remain=Math.max(0,p.qty-expected);
+ let status,cls;
+ if(daysLeft<0){status='Po terminie';cls='bad'}
+ else if(p.sales===0||daysStock>daysLeft){status='Wysokie ryzyko';cls='bad'}
+ else if(daysStock>daysLeft*.75){status='Uwaga';cls='warn'}
+ else {status='Niskie ryzyko';cls='ok'}
+ return {daysStock,daysLeft,expected,remain,status,cls};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(products));render();}
+function render(){
+ $('total').textContent=products.length;
+ $('risk').textContent=products.filter(p=>calc(p).cls==='bad').length;
+ $('units').textContent=products.reduce((a,p)=>a+p.qty,0);
+ $('count').textContent=products.length+' pozycji';
+ if(!products.length){$('list').innerHTML='<div class="empty">Nie ma jeszcze produktów.<br>Dodaj pierwszy produkt powyżej.</div>';return;}
+ $('list').innerHTML=products.map((p,i)=>{
+ const c=calc(p), stock=Number.isFinite(c.daysStock)?fmt(c.daysStock)+' dni':'Brak rotacji';
+ const left=c.daysLeft<0?'Termin minął '+Math.abs(c.daysLeft)+' dni temu':c.daysLeft+' dni';
+ return `<article class="item"><div class="itemhead"><div><h3>${esc(p.name||'Produkt bez nazwy')}</h3><div class="sub">Termin: ${new Date(p.expiry+'T00:00:00').toLocaleDateString('pl-PL')} · ${left}</div></div><span class="pill ${c.cls}">${c.status}</span></div><div class="metrics"><div class="metric"><b>${p.qty} szt.</b><small>Zapas zagrożony</small></div><div class="metric"><b>${stock}</b><small>Dni zapasu</small></div><div class="metric"><b>${fmt(c.remain)} szt.</b><small>Prognoza pozostałych</small></div></div><div class="itemfoot"><span class="sub">Sprzedaż / 30 dni: ${p.sales} szt.</span><button class="danger" type="button" data-del="${i}">Usuń</button></div></article>`;
+ }).join('');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('productForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const qty=Number($('qty').value),sales=Number($('sales').value),expiry=$('expiry').value;
+ if(!expiry||qty<0||sales<0)return;
+ products.unshift({id:Date.now(),name:$('name').value.trim(),qty,sales,expiry});
+ save();e.target.reset();
+});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;products.splice(Number(b.dataset.del),1);save();});
+$('clearBtn').addEventListener('click',()=>{if(products.length&&confirm('Usunąć wszystkie zapisane produkty?')){products=[];save();}});
+$('exportBtn').addEventListener('click',()=>{
+ const rows=[['Produkt','Zapas zagrożony','Sprzedaż 30 dni','Termin','Dni zapasu','Dni do terminu','Prognoza pozostałych','Ocena']];
+ products.forEach(p=>{const c=calc(p);rows.push([p.name,p.qty,p.sales,p.expiry,Number.isFinite(c.daysStock)?fmt(c.daysStock):'Brak rotacji',c.daysLeft,fmt(c.remain),c.status]);});
+ const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='rotacja-towaru.csv';a.click();URL.revokeObjectURL(a.href);
+});
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
